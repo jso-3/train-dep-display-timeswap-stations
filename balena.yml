@@ -72,7 +72,7 @@ data:
   applicationEnvironmentVariables:
     - TZ: Europe/London
     - departureStation: PAD
-    - departureStation2: MBR
+    - departureStation2: null
     - stationSwapTime: 15
     - outOfHoursName: London Paddington
     - numericPlatformsOnly: false

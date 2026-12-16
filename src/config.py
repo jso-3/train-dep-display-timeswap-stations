@@ -64,6 +64,8 @@ def loadConfig():
 
     # Load the second station configuration
     data["journey"]["departureStation2"] = os.getenv("departureStation2") or ""
+    if data["journey"]["departureStation2"] in ("null", "undefined"):
+        data["journey"]["departureStation2"] = ""
 
     # Load the swap time (hour of day, 0-23). Default to None if not set.
     swap_val = os.getenv("stationSwapTime")

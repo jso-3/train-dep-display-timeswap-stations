@@ -71,18 +71,23 @@ def prepareCarriagesMessage(carriages):
         return joinWithSpaces("formed of", carriages, "coaches.")
 
 
-def ArrivalOrder(ServicesIN):
-    ServicesOUT = []
-    for servicenum, eachService in enumerate(ServicesIN):
-        STDHour = int(eachService['lt4:std'][0:2])
-        STDMinute = int(eachService['lt4:std'][3:5])
-        if (STDHour < 2):
-            STDHour += 24  # this prevents a 12am departure displaying before a 11pm departure
-        STDinMinutes = STDHour * 60 + STDMinute  # this service is at this many minutes past midnight
-        ServicesOUT.append(eachService)
-        ServicesOUT[servicenum]['sortOrder'] = STDinMinutes
-    ServicesOUT = sorted(ServicesOUT, key=lambda k: k['sortOrder'])
-    return ServicesOUT
+def sortByDepartureTime(services, timeKey):
+    """Sort services by their HH:MM time, keeping trains after midnight last"""
+    def minutesPastMidnight(service):
+        hours, minutes = service[timeKey].split(":")
+        return int(hours) * 60 + int(minutes)
+
+    times = [minutesPastMidnight(service) for service in services]
+    # A board only covers a few hours, so times over 12 hours apart mean it spans midnight
+    spansMidnight = bool(times) and max(times) - min(times) > 12 * 60
+
+    def sortOrder(service):
+        minutes = minutesPastMidnight(service)
+        if spansMidnight and minutes < 12 * 60:
+            minutes += 24 * 60
+        return minutes
+
+    return sorted(services, key=sortOrder)
 
 
 def ProcessDepartures(journeyConfig, APIOut):
@@ -104,7 +109,7 @@ def ProcessDepartures(journeyConfig, APIOut):
             BusServices = APIElements['soap:Envelope']['soap:Body']['GetDepBoardWithDetailsResponse']['GetStationBoardResult']['lt7:busServices']['lt7:service']
             if isinstance(BusServices, dict):
                 BusServices = [BusServices]
-            Services = ArrivalOrder(Services + BusServices)  # sort the bus and train services into one list in order of scheduled arrival time
+            Services = sortByDepartureTime(Services + BusServices, "lt4:std")  # sort the bus and train services into one list in order of scheduled arrival time
 
     # if there are only bus services from this station
     elif 'lt7:busServices' in APIElements['soap:Envelope']['soap:Body']['GetDepBoardWithDetailsResponse']['GetStationBoardResult']:
@@ -258,6 +263,6 @@ def loadDeparturesForStation(journeyConfig, apiKey, rows):
                     seenServices.add(key)
                     allDepartures.append(departure)
 
-    allDepartures = sorted(allDepartures, key=lambda x: x["aimed_departure_time"])
+    allDepartures = sortByDepartureTime(allDepartures, "aimed_departure_time")
 
     return allDepartures if allDepartures else None, departureStationName

@@ -1,20 +1,37 @@
+# Builds and releases to your own balenaCloud fleet when a change to the app lands on main.
+#
+# To turn it on, go to Settings > Secrets and variables > Actions in GitHub and add:
+#   - a variable called BALENA_FLEET, e.g. my_org/my_fleet
+#   - a secret called BALENA_TOKEN, containing a balenaCloud API key
+# Until BALENA_FLEET is set, the job is skipped.
 name: balenaCloud build
 
 on:
- pull_request:
-    types: [opened, synchronize, closed]
+  push:
     branches:
       - main
+    paths-ignore:
+      - '**.md'
+      - 'assets/**'
+      - 'case/**'
+      - 'docs/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: balena-deploy
 
 jobs:
   balena_cloud_build:
+    if: vars.BALENA_FLEET != ''
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - uses: balena-io/deploy-to-balena-action@master
+      - uses: actions/checkout@v4
+      - uses: balena-io/deploy-to-balena-action@3653c472f0bb6a9885110328b28c3a80470b3b63 # v2.3.1
         id: build
         with:
           balena_token: ${{ secrets.BALENA_TOKEN }}
-          fleet: gh_chrisys/train-departure-display
+          fleet: ${{ vars.BALENA_FLEET }}
       - name: Log release ID built
         run: echo "Built release ID ${{ steps.build.outputs.release_id }}"
