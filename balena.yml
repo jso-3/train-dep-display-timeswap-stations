@@ -6,15 +6,21 @@ description: >-
 post-provisioning: >-
   ![](https://raw.githubusercontent.com/chrisys/train-departure-display/main/assets/full-logo.png)
 
-  **A replica, near real-time, miniature UK railway station train departure sign based upon a Raspberry Pi Zero and 256x64 SPI OLED display(s). Uses the publicly available [OpenLDBWS API by National Rail Enquiries](https://www.nationalrail.co.uk/).**
+  **A replica, near real-time, miniature UK railway station train departure sign
+  based upon a Raspberry Pi Zero and 256x64 SPI OLED display(s). Uses the
+  publicly available [OpenLDBWS API by National Rail
+  Enquiries](https://www.nationalrail.co.uk/).**
 
   ## Highlights
 
-  - **See local departures**: Display the depatures from your local station at home for up to date train information.
+  - **See local departures**: Display the depatures from your local station at
+  home for up to date train information.
 
-  - **3D-printable cases**: Print your own miniature case to keep everything tidy - both desktop and 'hanging' style available.
+  - **3D-printable cases**: Print your own miniature case to keep everything
+  tidy - both desktop and 'hanging' style available.
 
-  - **Dual display support**: Run two displays each showing departures from different platforms from a single Raspberry Pi.
+  - **Dual display support**: Run two displays each showing departures from
+  different platforms from a single Raspberry Pi.
 
   ![](https://raw.githubusercontent.com/jso-3/train-dep-display-timeswap-stations/main/assets/blog-header.jpg)
   ![](https://raw.githubusercontent.com/jso-3/train-dep-display-timeswap-stations/main/docs/images/completed-unit.jpg)
@@ -33,11 +39,20 @@ post-provisioning: >-
 
   ## Credits
 
-  A big thanks to [Chris Hutchinson](https://github.com/chrishutchinson/) who originally started this project and inspired me to develop it further. [Blake](https://github.com/ghostseven) made some further improvements and this project was forked from [there](https://github.com/ghostseven/UK-Train-Departure-Display).
+  A big thanks to [Chris Hutchinson](https://github.com/chrishutchinson/) who
+  originally started this project and inspired me to develop it further.
+  [Blake](https://github.com/ghostseven) made some further improvements and this
+  project was forked from
+  [there](https://github.com/ghostseven/UK-Train-Departure-Display).
 
-  The fonts used were painstakingly put together by `DanielHartUK` and can be found on GitHub at https://github.com/DanielHartUK/Dot-Matrix-Typeface - A huge thanks for making that resource available!
+  The fonts used were painstakingly put together by `DanielHartUK` and can be
+  found on GitHub at https://github.com/DanielHartUK/Dot-Matrix-Typeface - A
+  huge thanks for making that resource available!
 
-  Thanks to [@jajasilver](https://github.com/jajsilver/UK-Train-Departure-Display-NRE) and [@MatthewAscough](https://github.com/MatthewAscough/UK-Train-Departure-Display-NRE) for forming the basis of the OpenLDBWS implementation.
+  Thanks to
+  [@jajasilver](https://github.com/jajsilver/UK-Train-Departure-Display-NRE) and
+  [@MatthewAscough](https://github.com/MatthewAscough/UK-Train-Departure-Display-NRE)
+  for forming the basis of the OpenLDBWS implementation.
 assets:
   repository:
     type: blob.asset
@@ -60,22 +75,22 @@ data:
     - departureStation2: MBR
     - stationSwapTime: 15
     - outOfHoursName: London Paddington
+    - numericPlatformsOnly: false
     - refreshTime: 120
     - apiKey: UPDATE_ME
     - operatingHours: 8-22
     - screenBlankHours: 1-6
     - screenRotation: 2
-    - dualScreen: False
-    - destinationStation:
-    - destinationStation2:
+    - dualScreen: false
+    - destinationStation: null
+    - destinationStation2: null
     - timeOffset: 0
-    - screen1Platform:
-    - screen2Platform:
-    - individualStationDepartureTime: False
-    - showDepartureNumbers: False
-    - firstDepartureBold: True
+    - screen1Platform: null
+    - screen2Platform: null
+    - individualStationDepartureTime: false
+    - showDepartureNumbers: false
+    - firstDepartureBold: true
     - targetFPS: 70
     - fpsTime: 10
-    - debug: False
-version: 0.6.2
-
+    - debug: false
+version: 0.7.0

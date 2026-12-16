@@ -2,5 +2,9 @@ luma.oled
 timeloop
 requests
 xmltodict
+defusedxml
 RPi.GPIO
 spidev
+cbor2>=5.8.0
+urllib3>=2.6.3
+pillow>=10.3.0

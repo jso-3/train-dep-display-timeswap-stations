@@ -10,6 +10,13 @@ def parsePlatformData(platform):
     else:
         return ""
 
+def parseDestinations(value):
+    # An empty filter makes one request for all departures.
+    if not value or value.strip() in ("null", "undefined"):
+        return [""]
+    return [code.strip() for code in value.split(",") if code.strip()] or [""]
+
+
 def loadConfig():
     data = {
         "journey": {},
@@ -42,15 +49,8 @@ def loadConfig():
 
     data["journey"]["departureStation"] = os.getenv("departureStation") or "PAD"
 
-    data["journey"]["destinationStation"] = os.getenv("destinationStation") or ""
-    if data["journey"]["destinationStation"] == "null" or data["journey"]["destinationStation"] == "undefined":
-        data["journey"]["destinationStation"] = ""
-
-    # --- NEW CODE START ---
-    data["journey"]["destinationStation2"] = os.getenv("destinationStation2") or ""
-    if data["journey"]["destinationStation2"] == "null" or data["journey"]["destinationStation2"] == "undefined":
-        data["journey"]["destinationStation2"] = ""
-    # --- NEW CODE END ---
+    data["journey"]["destinationStation"] = parseDestinations(os.getenv("destinationStation"))
+    data["journey"]["destinationStation2"] = parseDestinations(os.getenv("destinationStation2"))
 
     data["journey"]["individualStationDepartureTime"] = False
     if os.getenv("individualStationDepartureTime", "").upper() == "TRUE":
@@ -62,14 +62,14 @@ def loadConfig():
     data["journey"]["screen1Platform"] = parsePlatformData(os.getenv("screen1Platform"))
     data["journey"]["screen2Platform"] = parsePlatformData(os.getenv("screen2Platform"))
 
-    # --- NEW CODE START ---
     # Load the second station configuration
     data["journey"]["departureStation2"] = os.getenv("departureStation2") or ""
-    
+
     # Load the swap time (hour of day, 0-23). Default to None if not set.
     swap_val = os.getenv("stationSwapTime")
     data["journey"]["stationSwapTime"] = int(swap_val) if swap_val and swap_val.isnumeric() else None
-    # --- NEW CODE END ---
+
+    data["journey"]["numericPlatformsOnly"] = os.getenv("numericPlatformsOnly", "False").lower() == "true"
 
     data["api"]["apiKey"] = os.getenv("apiKey") or None
     data["api"]["operatingHours"] = os.getenv("operatingHours") or ""
