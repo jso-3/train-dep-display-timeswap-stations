@@ -86,6 +86,20 @@ def renderCallingAt(draw, *_):
 
 
 bitmapRenderCache = {}
+lineHeights = {}
+
+
+def fontLineHeight(font):
+    # getbbox() is only as tall as the letters in that string: "Whitby" is
+    # taller than "Bus" because of the descender. The scroller treats this
+    # height as an exact distance, so a shorter string makes it step past
+    # the row and the calling-at line never comes back.
+    height = lineHeights.get(id(font))
+    if height is None:
+        ascent, descent = font.getmetrics()
+        height = max(int(ascent) + int(descent), 1)
+        lineHeights[id(font)] = height
+    return height
 
 
 def cachedBitmapText(text, font):
@@ -120,6 +134,7 @@ class ScrollState:
         self.hasElevated = 0
         self.pauseCount = 0
         self.stationRenderCount = 0
+        self.text = None
 
 
 # Dictionary to store scroll state for each screen
@@ -134,10 +149,20 @@ def renderStations(stations, screen_id='default'):
 
         state = scrollStates[screen_id]
 
+        # A new calling list starts from the bottom. Keeping the previous
+        # offset paints the new text off the row until that offset expires.
+        if state.text != stations:
+            state.pixelsLeft = 1
+            state.pixelsUp = 0
+            state.hasElevated = 0
+            state.pauseCount = 0
+            state.text = stations
+
         if len(stations) == state.stationRenderCount - 5:
             state.stationRenderCount = 0
 
-        txt_width, txt_height, bitmap = cachedBitmapText(stations, font)
+        txt_width, tightHeight, bitmap = cachedBitmapText(stations, font)
+        txt_height = max(tightHeight, fontLineHeight(font))
 
         if state.hasElevated:
             # slide the bitmap left until it's fully out of view
@@ -150,6 +175,12 @@ def renderStations(stations, screen_id='default'):
                 state.pauseCount = 0
                 state.pixelsLeft = state.pixelsLeft - 1
         else:
+            # A shorter bitmap must not leave pixelsUp above the row.
+            # Otherwise it keeps walking up and the line stays blank.
+            if state.pixelsUp > txt_height:
+                state.pixelsUp = 0
+                state.pauseCount = 0
+
             # slide the bitmap up from the bottom of its viewport until it's fully in view
             draw.bitmap((0, txt_height - state.pixelsUp), bitmap, fill="yellow")
             if state.pixelsUp == txt_height:
