@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.1 (2026-12-18)
+
+### Bug Fixes
+
+* Keep the calling-at line on screen when the next list of stations is shorter
+
 ## [0.7.0](https://github.com/chrisys/train-departure-display/compare/v0.6.3...v0.7.0) (2026-04-21)
 
 
